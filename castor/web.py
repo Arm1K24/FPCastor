@@ -217,7 +217,7 @@ class WebServer:
             return {"current": pm.current, "label": pm.label(), "results": dict(pm.results),
                     "telegram": app.status()["telegram"], "kinds": PROXY_KINDS,
                     "info": {x: {"label": proxy_label(x), "desc": describe_proxy(x), "kind": proxy_kind(x)}
-                             for x in cfg.get("telegram.proxy.list", [])}}
+                             for x in app.cfg.get("telegram.proxy.list", [])}}
         if p == "backups":
             return {"backups": [{"name": f.name, "size": f.stat().st_size, "t": f.stat().st_mtime}
                                 for f in sorted(BACKUP_DIR.glob("backup_*.zip"), reverse=True)]}

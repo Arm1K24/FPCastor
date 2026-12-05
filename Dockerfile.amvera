@@ -1,0 +1,21 @@
+# Сборка для Amvera. Достаточно загрузить в Amvera три файла: amvera.yml, Dockerfile.amvera, amvera-start.sh —
+# код бота скачивается из GitHub. Чтобы обновить бота, впишите в CASTOR_REF новый коммит и пересоберите.
+# Настройки, данные и плагины лежат в постоянном хранилище /data и переживают перезапуски и обновления.
+# Обычный Dockerfile и docker compose не меняются.
+FROM python:3.12-slim
+ARG CASTOR_REF=5a3e6887c464b667799da907968a5af806f5fea1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN git init -q . \
+    && git fetch -q --depth 1 https://github.com/Arm1K24/FPCastor.git "$CASTOR_REF" \
+    && git checkout -q FETCH_HEAD \
+    && rm -rf .git
+# Исправление экрана «Бот и прокси» (name 'cfg' is not defined). Этот шаг можно удалить,
+# когда CASTOR_REF будет указывать на коммит с исправлением.
+RUN sed -i 's/for x in cfg\.get("telegram\.proxy\.list"/for x in app.cfg.get("telegram.proxy.list"/' castor/web.py \
+    && grep -q 'for x in app\.cfg\.get("telegram\.proxy\.list"' castor/web.py
+RUN pip install --no-cache-dir -r requirements.txt
+COPY amvera-start.sh .
+ENV PYTHONUNBUFFERED=1
+EXPOSE 8765
+CMD ["sh", "amvera-start.sh"]
